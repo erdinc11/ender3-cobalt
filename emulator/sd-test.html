@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ender 3 Modern 2 — Virtual SD Card — Firmware Emulator (ATmega1284P + ST7920)</title>
+<style>
+  :root { --bg:#0e1116; --panel:#171c24; --line:#2a3240; --txt:#e8eef7; --muted:#93a1b5; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:flex-start; justify-content:center;
+         background: radial-gradient(circle at 50% 0%, #1b2330 0%, #0a0d12 70%);
+         color:var(--txt); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .wrap { display:flex; gap:26px; flex-wrap:wrap; align-items:flex-start; justify-content:center; padding:26px; }
+  .lcdbox { background:#10151c; border:1px solid var(--line); border-radius:18px; padding:18px;
+            box-shadow: 0 18px 50px rgba(0,0,0,.55); }
+  .bezel { background:#1b222c; border:1px solid #303a48; border-radius:10px; padding:14px; }
+  canvas { display:block; width:768px; max-width:100%; height:auto; image-rendering: pixelated;
+           border-radius:4px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 0 28px rgba(22,80,216,.45);
+           background:#0a2fb0; }
+  h1 { font-size:15px; margin:0 0 14px; letter-spacing:.4px; font-weight:700; }
+  h1 span { color:#6ea8ff; }
+  .hint { margin-top:12px; color:var(--muted); font-size:12px; line-height:1.7; }
+  kbd { background:#222b38; border:1px solid #364356; border-bottom-width:2px; border-radius:5px;
+        padding:1px 6px; color:#dbe6f5; font-size:11px; }
+  .side { width:300px; display:flex; flex-direction:column; gap:14px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; }
+  .card h2 { margin:0 0 10px; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; font-weight:600; }
+  .btns { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  button { font:inherit; font-size:12px; color:var(--txt); background:#222b38; border:1px solid #364356;
+           border-radius:9px; padding:10px 8px; cursor:pointer; transition:.12s; }
+  button:hover { background:#2b3748; border-color:#4b5d76; }
+  button:active { transform: translateY(1px); }
+  button.reboot { grid-column: 1 / -1; background:#8f1d1d; border-color:#b63030; font-weight:700; }
+  button.reboot:hover { background:#a82424; }
+  button.wide { grid-column: 1 / -1; }
+  button.ghost { background:#1b222c; font-size:11px; }
+  .file-row { display:flex; flex-direction:column; gap:8px; }
+  input[type=file] { color:var(--muted); font-size:11px; width:100%; }
+  .info { font-size:12px; line-height:1.7; }
+  .info b { color:#8fc1ff; font-weight:600; }
+  .muted { color:var(--muted); }
+  pre#serial { margin:0; padding:8px 10px; background:#0c1117; border:1px solid #242d3a; border-radius:8px;
+               font-size:10.5px; line-height:1.45; color:#9fe6b0; height:122px; overflow:auto; white-space:pre-wrap; word-break:break-word; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:#39d98a; margin-right:6px; }
+  .note { font-size:11px; color:var(--muted); line-height:1.55; margin-top:8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="lcdbox">
+    <h1>ENDER 3 MODERN 2 <span>· Virtual SD card test</span></h1>
+    <div class="bezel">
+      <canvas id="lcd" width="128" height="64"></canvas>
+    </div>
+    <div class="hint">
+      <kbd>↑</kbd>/<kbd>←</kbd> previous &nbsp; <kbd>↓</kbd>/<kbd>→</kbd> next &nbsp; <kbd>Enter</kbd>/<kbd>Space</kbd> click &nbsp; <kbd>R</kbd> reboot
+    </div>
+  </div>
+  <div class="side">
+    <div class="card">
+      <h2>Encoder / Button</h2>
+      <div class="btns">
+        <button id="bUp">▲ Previous</button>
+        <button id="bDown">▼ Next</button>
+        <button id="bClick" class="wide">● Click (Enter)</button>
+        <button id="bReboot" class="reboot">⟲ REBOOT</button>
+      </div>
+      <div class="note">The firmware runs for real: the boot screen takes a few seconds. On first boot, just like the real device, an "EEPROM Version" prompt appears; <b>press ▼ to select Reset, then ● to click</b> (Ignore is the first option).</div><div class="note">On the main screen, press <b>Enter</b> to open the menu. Open <b>Select from SD</b>, choose a file and press <b>Print</b> to start. The four sample files exist only on this page's virtual SD card.</div>
+    </div>
+    <div class="card">
+      <h2>Firmware</h2>
+      <div class="info"><div id="fwInfo" class="muted">loading…</div></div>
+      <div class="file-row" style="margin-top:10px">
+        <input type="file" id="fwFile" accept=".hex,.bin">
+        <div id="fwStatus" class="muted" style="font-size:11px">Upload another firmware (.hex / .bin) → it is emulated instantly.</div>
+        <button id="bClearEeprom" class="ghost wide">Clear EEPROM (0xFF)</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Status</h2>
+      <div class="info">
+        <div><span class="dot"></span><b id="stateInfo">Starting…</b></div>
+        <div class="muted">ATmega1284P 16 MHz · 128 KB flash · 16 KB SRAM · ST7920 128×64</div>
+      </div>
+      <h2 style="margin-top:12px">Serial output (115200)</h2>
+      <pre id="serial"></pre>
+    </div>
+  </div>
+</div>
+<script src="sd-test.js"></script>
+<script src="bundle.js"></script>
+</body>
+</html>

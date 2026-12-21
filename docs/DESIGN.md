@@ -1,6 +1,6 @@
-# Ender 3 Modern 2 — Design Notes
+# Ender 3 Cobalt — Design Notes
 
-This document explains how the Modern 2 interface is structured inside Marlin and how the browser emulator works.
+This document explains how the Cobalt interface is structured inside Marlin and how the browser emulator works.
 
 ## 1. Goals & constraints
 

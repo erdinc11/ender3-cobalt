@@ -1,6 +1,6 @@
 <div align="center">
 
-# Ender 3 Modern 2
+# Ender 3 Cobalt
 
 ### A complete, modern UI for the stock 128×64 LCD on the Ender 3
 
@@ -13,7 +13,7 @@
 ![Firmware](https://img.shields.io/badge/Firmware-120%2C388%20bytes-1a7f37?style=for-the-badge)
 ![License](https://img.shields.io/badge/License-GPL--3.0-green?style=for-the-badge)
 
-<img src="docs/screenshots/demo.gif" alt="Ender 3 Modern 2 animated demo: boot screen, turntable plotter dashboard, carousel menu, jog screen, SD print flow and pause screen" width="760">
+<img src="docs/screenshots/demo.gif" alt="Ender 3 Cobalt animated demo: boot screen, turntable plotter dashboard, carousel menu, jog screen, SD print flow and pause screen" width="760">
 
 *Real firmware, real AVR execution — not a mockup.*
 
@@ -23,14 +23,14 @@
 
 ## What is this?
 
-**Ender 3 Modern 2** replaces the dated stock Marlin interface on the Ender 3's small blue 128×64 LCD with a purpose-built modern interface — while staying 100% inside the original hardware.
+**Ender 3 Cobalt** replaces the dated stock Marlin interface on the Ender 3's small blue 128×64 LCD with a purpose-built modern interface — while staying 100% inside the original hardware.
 
 No new screen. No new board. No Raspberry Pi. Just an **ATmega1284P**, **2 KB of LCD RAM**, and a lot of careful pixel work.
 
 The whole package is here:
 
 - **Flashable firmware** — `firmware.hex`, ready to upload (120,388 bytes).
-- **Full Marlin source** — a Marlin `bugfix-2.1.x` fork with the Modern 2 UI wired into the real menu and status systems.
+- **Full Marlin source** — a Marlin `bugfix-2.1.x` fork with the Cobalt UI wired into the real menu and status systems.
 - **Browser emulator** — runs the actual firmware on a real **avr8js ATmega1284P** emulation with an ST7920 LCD, EEPROM, serial output and a virtual SD card. Open it locally, no server needed.
 - **Design tools** — Python/Pillow generators for the 3D plotter animation and the custom pixel fonts.
 
@@ -58,7 +58,7 @@ The whole package is here:
 ## 📺 Screen gallery
 
 <div align="center">
-<img src="docs/screenshots/preview-grid.png" alt="All nine Ender 3 Modern 2 screens in one grid" width="900">
+<img src="docs/screenshots/preview-grid.png" alt="All nine Ender 3 Cobalt screens in one grid" width="900">
 </div>
 
 <table>
@@ -196,8 +196,8 @@ This is unrelated to the upright `ch341` serial driver used by the printer's CH3
 The repository contains the complete modified Marlin tree.
 
 ```bash
-git clone https://github.com/erdinc11/ender3-modern2.git
-cd ender3-modern2/Marlin
+git clone https://github.com/erdinc11/ender3-cobalt.git
+cd ender3-cobalt/Marlin
 pio run -e melzi_optiboot
 ```
 
@@ -212,7 +212,7 @@ The main configuration lives in:
 - `Marlin/Marlin/Configuration.h`
 - `Marlin/Marlin/Configuration_adv.h`
 - `Marlin/Marlin/src/pins/sanguino/pins_MELZI_CREALITY.h`
-- `Marlin/Marlin/src/lcd/dogm/modern*.h` — the Modern 2 UI itself
+- `Marlin/Marlin/src/lcd/dogm/modern*.h` — the Cobalt UI itself
 
 ---
 
@@ -314,7 +314,7 @@ python3 design/type.py      # → Marlin/Marlin/src/lcd/dogm/pixel_type.h
 
 ## 🧠 How it works
 
-Modern 2 does not bolt a separate renderer onto Marlin. It hooks into Marlin's existing `MarlinUI` and DOGM drawing paths so the **real menu system, encoder handling, EEPROM, SD reader and print job state** remain the single source of truth.
+Cobalt does not bolt a separate renderer onto Marlin. It hooks into Marlin's existing `MarlinUI` and DOGM drawing paths so the **real menu system, encoder handling, EEPROM, SD reader and print job state** remain the single source of truth.
 
 | File | Role |
 |:---|:---|
@@ -324,7 +324,7 @@ Modern 2 does not bolt a separate renderer onto Marlin. It hooks into Marlin's e
 | `Marlin/Marlin/src/lcd/dogm/modern_info.h` | Printer, firmware and board info sheets with chip and pen artwork. |
 | `Marlin/Marlin/src/lcd/dogm/machine.h` | Generated 56×50 plotter frames (idle turntable + working view). |
 | `Marlin/Marlin/src/lcd/dogm/pixel_type.h` | Generated proportional fonts and display numerals. |
-| `Marlin/Marlin/src/lcd/dogm/status_screen_DOGM.cpp` | Replaces `draw_status_screen()` with the Modern 2 dashboard while preserving Marlin's alert/message handling. |
+| `Marlin/Marlin/src/lcd/dogm/status_screen_DOGM.cpp` | Replaces `draw_status_screen()` with the Cobalt dashboard while preserving Marlin's alert/message handling. |
 | `Marlin/Marlin/src/lcd/dogm/marlinui_DOGM.cpp` | Boot animation, edit screen, confirm dialogs, menu item/heading drawing hooks. |
 | `Marlin/Marlin/src/pins/sanguino/pins_MELZI_CREALITY.h` | Melzi SD chip-select fix (`SD_SS_PIN 31`). |
 | `Marlin/Marlin/_Bootscreen.h` | 72×45 boot bitmap used by the animated boot sequence. |
@@ -349,7 +349,7 @@ On Melzi v1.1.4 the onboard microSD card's chip-select is **PA0 = pin 31**. Upst
 ## 📁 Project structure
 
 ```text
-ender3-modern2/
+ender3-cobalt/
 ├── firmware.hex                    # prebuilt, flashable 120,388-byte firmware
 ├── README.md
 ├── LICENSE                         # GPL-3.0
@@ -368,7 +368,7 @@ ender3-modern2/
     ├── Configuration.h             # full Marlin source tree
     ├── Configuration_adv.h
     ├── platformio.ini
-    └── Marlin/src/lcd/dogm/        # Modern 2 UI lives here
+    └── Marlin/src/lcd/dogm/        # Cobalt UI lives here
 ```
 
 ---
@@ -390,7 +390,7 @@ ender3-modern2/
 - **[MarlinFirmware/Marlin](https://github.com/MarlinFirmware/Marlin)** — firmware foundation (GPL-3.0), branch `bugfix-2.1.x`.
 - **[avr8js](https://github.com/wokwi/avr8js)** by Uri Shaked / Wokwi — AVR emulation core used in the browser emulator (MIT).
 - **Ender 3 / Melzi community** — pinouts, board references and the original SD chip-select discovery.
-- Modern 2 UI, pixel fonts, plotter animation, design scripts and emulator pages — built for this project.
+- Cobalt UI, pixel fonts, plotter animation, design scripts and emulator pages — built for this project.
 
 ---
 
